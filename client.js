@@ -2586,7 +2586,16 @@ window.__ModuleLoader__.load({
             ),
             h('div', { className: 'bt-header-actions' },
               h(IconButton, { label: t('refresh'), onClick: () => actions.refresh(), disabled: state.phase === 'loading' }, h(RefreshIcon, { size: 16 })),
-              h(IconButton, { label: t('close'), onClick: actions.close }, h(CloseIcon, { size: 16 }))
+              h('button', {
+                type: 'button',
+                className: 'bt-close-button',
+                'aria-label': t('close'),
+                title: t('close'),
+                onClick: event => {
+                  event.stopPropagation()
+                  actions.close()
+                },
+              }, h(CloseIcon, { size: 14 }), h('span', null, t('close')))
             )
           ),
           h('nav', { className: 'bt-tabs', role: 'tablist', 'aria-label': t('title') },
@@ -2603,6 +2612,10 @@ window.__ModuleLoader__.load({
           state.notice ? h('div', { className: 'bt-notice bt-notice-' + state.notice.kind, role: 'status' }, state.notice.text) : null,
           h('div', { className: 'bt-body', ref: bodyRef },
             h(PanelBoundary, { title: t('renderError'), retryLabel: t('retry') }, body)
+          ),
+          h('div', { className: 'bt-panel-footer' },
+            h('span', { className: 'bt-footer-version' }, 'v' + PLUGIN_VERSION),
+            h('button', { type: 'button', className: 'bt-secondary', onClick: actions.close }, t('close'))
           )
         )
       )
@@ -2648,6 +2661,10 @@ window.__ModuleLoader__.load({
 .bt-icon-button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: none; border-radius: 999px; background: transparent; color: var(--dsw-alias-label-tertiary); cursor: pointer; }
 .bt-icon-button:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
 .bt-icon-button:disabled { opacity: 0.4; cursor: default; }
+.bt-close-button { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 999px; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; cursor: pointer; }
+.bt-close-button:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.bt-panel-footer { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 18px; border-top: 0.5px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); }
+.bt-footer-version { font-family: var(--dsh-font-mono, ui-monospace, monospace); font-size: 11px; color: var(--dsw-alias-label-tertiary); }
 .bt-tabs { flex: none; display: flex; gap: 4px; padding: 0 18px; border-bottom: 0.5px solid var(--dsw-alias-border-l1); }
 .bt-tab { position: relative; padding: 8px 12px 10px; border: none; border-radius: 8px 8px 0 0; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 13px; cursor: pointer; }
 .bt-tab:hover { background: var(--dsw-alias-interactive-bg-hover); }
