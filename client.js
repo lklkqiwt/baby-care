@@ -2168,15 +2168,8 @@ window.__ModuleLoader__.load({
               onClick: () => setKind(value),
             }, label))
           ),
-          sex === null ? null : h('div', { className: 'bt-range', role: 'group', 'aria-label': t('sex') },
-            [['male', t('sexMale')], ['female', t('sexFemale')]].map(([value, label]) => h('button', {
-              key: value,
-              type: 'button',
-              'data-active': sex === value ? 'true' : undefined,
-              'aria-pressed': sex === value ? 'true' : 'false',
-              onClick: () => pick(value),
-            }, label))
-          )
+          sex === null ? null : h('span', { className: 'bt-who-standard' },
+            (sex === 'male' ? t('sexMale') : t('sexFemale')) + ' · WHO 2006')
         ),
         h(WhoChart, { baby: data.baby, entries, kind, t, onSex: pick })
       )
@@ -3007,6 +3000,7 @@ window.__ModuleLoader__.load({
 .bt-input { width: 100%; min-width: 0; height: 34px; padding: 0 10px; box-sizing: border-box; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 9px; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; }
 .bt-select { appearance: none; padding-right: 26px; background-image: linear-gradient(45deg, transparent 50%, var(--dsw-alias-label-tertiary) 50%), linear-gradient(135deg, var(--dsw-alias-label-tertiary) 50%, transparent 50%); background-position: calc(100% - 15px) 15px, calc(100% - 10px) 15px; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
 .bt-who-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.bt-who-standard { font-size: 12px; color: var(--dsw-alias-label-tertiary); }
 .bt-who-pick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 190px; }
 .bt-who-pick .bt-hint { margin: 0; }
 .bt-input:focus { outline: 2px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 38%, transparent); outline-offset: 1px; border-color: var(--dsw-alias-brand-primary); }
