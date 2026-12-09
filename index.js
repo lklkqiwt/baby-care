@@ -21,6 +21,7 @@ const MAX_NOTE = 200
 const MAX_DOSE = 40
 const KINDS = new Set(['feed', 'weight', 'height', 'diaper', 'supplement'])
 const SUPPLEMENTS = new Set(['d3', 'probiotic'])
+const SEXES = new Set(['male', 'female'])
 
 /** 数据文件位置：$DSH_HOME/baby-diary/data.json，默认 ~/.dsh。 */
 function dataFilePath() {
@@ -33,7 +34,7 @@ function dataFilePath() {
 function emptyState() {
   return {
     version: 1,
-    baby: { name: '', birthDate: null },
+    baby: { name: '', birthDate: null, sex: null },
     entries: [],
     updatedAt: null,
   }
@@ -78,6 +79,11 @@ function dateOnlyOrNull(value) {
   if (!Number.isFinite(time)) return null
   const year = Number(value.slice(0, 4))
   return year >= 2000 && year <= 2100 ? value : null
+}
+
+/** 性别只认 male / female；空、缺省或未知值一律记为 null（未填写）。 */
+function sexOrNull(value) {
+  return SEXES.has(value) ? value : null
 }
 
 /** 把未知输入规整成一条合法记录，无法识别时返回 null。 */
@@ -133,6 +139,7 @@ function normalizeState(raw) {
   const baby = asObject(value.baby)
   state.baby.name = cleanText(baby.name, MAX_NAME)
   state.baby.birthDate = dateOnlyOrNull(baby.birthDate)
+  state.baby.sex = sexOrNull(baby.sex)
   const entries = Array.isArray(value.entries) ? value.entries : []
   const seen = new Set()
   for (const entry of entries.slice(0, MAX_ENTRIES)) {
@@ -216,6 +223,7 @@ export function apply(ctx) {
       const state = await readState(file)
       state.baby.name = cleanText(body.name, MAX_NAME)
       state.baby.birthDate = dateOnlyOrNull(body.birthDate)
+      state.baby.sex = sexOrNull(body.sex)
       state.updatedAt = new Date().toISOString()
       await writeState(file, state)
       return publicState(state, file)

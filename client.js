@@ -13,7 +13,7 @@ window.__ModuleLoader__.load({
 
     const ROUTE = 'api/baby-diary'
     const NS = 'babyTracker'
-    const PLUGIN_VERSION = '1.1.0'
+    const PLUGIN_VERSION = '1.2.0'
     const START = { data: null, phase: 'idle', error: null, open: false, tab: 'today', editing: null, saving: false, notice: null, loadedAt: 0, tick: 0, dirty: false }
 
     // ───────────────────────────── 文案 ─────────────────────────────
@@ -168,6 +168,17 @@ window.__ModuleLoader__.load({
         aboutText: '宝宝记录 · 体重、身高、喂奶（母乳/奶粉/亲喂）、大小便、维生素D3 与益生菌，含趋势图和 Excel 导出。',
         justNow: '刚刚',
         notRecorded: '未记录',
+        sex: '性别',
+        sexMale: '男孩',
+        sexFemale: '女孩',
+        sexUnset: '未选择',
+        whoTrend: '生长曲线 · WHO 百分位',
+        whoHint: '按年龄把每次测量叠到 WHO 2006 标准的百分位带上：浅带 P3–P97，深带 P15–P85，虚线为中位 P50。',
+        whoLatest: '最新',
+        whoNeedBirth: '先在「设置」里填写出生日期，才能对照月龄曲线',
+        whoPickSex: '选一下性别 —— 男女的 WHO 曲线不一样',
+        whoMonthUnit: '月',
+        whoDayLabel: '出生第 {n} 天',
       },
       en: {
         title: 'Baby log',
@@ -318,6 +329,17 @@ window.__ModuleLoader__.load({
         aboutText: 'Baby log: weight, height, feedings (breast/formula/nursing), diapers, vitamin D3 and probiotics, with trend charts and Excel export.',
         justNow: 'just now',
         notRecorded: 'not recorded',
+        sex: 'Sex',
+        sexMale: 'Boy',
+        sexFemale: 'Girl',
+        sexUnset: 'Not set',
+        whoTrend: 'Growth · WHO percentiles',
+        whoHint: 'Each measurement plotted by age against the WHO 2006 percentiles: P3–P97 outer band, P15–P85 inner band, dashed P50 median.',
+        whoLatest: 'Latest',
+        whoNeedBirth: 'Add a birth date in Settings to place points by age',
+        whoPickSex: 'Pick a sex — WHO curves differ for boys and girls',
+        whoMonthUnit: 'm',
+        whoDayLabel: 'Day {n}',
       },
     }
 
@@ -332,6 +354,45 @@ window.__ModuleLoader__.load({
     // 主系列：紫；次系列：深青绿（冷色，和紫形成冷暖对比，白字清楚）。
     const SERIES_PRIMARY = '#8f62f4'
     const SERIES_SECONDARY = '#0f766e'
+    /** 平均一个月的毫秒数（30.4375 天），把出生天数换算成月龄用。 */
+    const MONTH_MS = 2629800000
+
+    // WHO Child Growth Standards（2006）0–24 月龄的 L / M / S 参数（WHO 官方表，经 CDC 数据文件分发），
+    // 把每次称重/量身换算成年龄别百分位与 z 值；月龄不在整数点时按月线性插值。
+    const WHO_LMS = {
+      weight: {
+        male: [
+          [0.3487, 3.3464, 0.14602], [0.2297, 4.4709, 0.13395], [0.197, 5.5675, 0.12385], [0.1738, 6.3762, 0.11727], [0.1553, 7.0023, 0.11316],
+          [0.1395, 7.5105, 0.1108], [0.1257, 7.934, 0.10958], [0.1134, 8.297, 0.10902], [0.1021, 8.6151, 0.10882], [0.0917, 8.9014, 0.10881],
+          [0.082, 9.1649, 0.10891], [0.073, 9.4122, 0.10906], [0.0644, 9.6479, 0.10925], [0.0563, 9.8749, 0.10949], [0.0487, 10.0953, 0.10976],
+          [0.0413, 10.3108, 0.11007], [0.0343, 10.5228, 0.11041], [0.0275, 10.7319, 0.11079], [0.0211, 10.9385, 0.11119], [0.0148, 11.143, 0.11164],
+          [0.0087, 11.3462, 0.11211], [0.0029, 11.5486, 0.11261], [-0.0028, 11.7504, 0.11314], [-0.0083, 11.9514, 0.11369], [-0.0137, 12.1515, 0.11426],
+        ],
+        female: [
+          [0.3809, 3.2322, 0.14171], [0.1714, 4.1873, 0.13724], [0.0962, 5.1282, 0.13], [0.0402, 5.8458, 0.12619], [-0.005, 6.4237, 0.12402],
+          [-0.043, 6.8985, 0.12274], [-0.0756, 7.297, 0.12204], [-0.1039, 7.6422, 0.12178], [-0.1288, 7.9487, 0.12181], [-0.1507, 8.2254, 0.12199],
+          [-0.17, 8.48, 0.12223], [-0.1872, 8.7192, 0.12247], [-0.2024, 8.9481, 0.12268], [-0.2158, 9.1699, 0.12283], [-0.2278, 9.387, 0.12294],
+          [-0.2384, 9.6008, 0.12299], [-0.2478, 9.8124, 0.12303], [-0.2562, 10.0226, 0.12306], [-0.2637, 10.2315, 0.12309], [-0.2703, 10.4393, 0.12315],
+          [-0.2762, 10.6464, 0.12323], [-0.2815, 10.8534, 0.12335], [-0.2862, 11.0608, 0.1235], [-0.2903, 11.2688, 0.12369], [-0.2941, 11.4775, 0.1239],
+        ],
+      },
+      height: {
+        male: [
+          [1, 49.8842, 0.03795], [1, 54.7244, 0.03557], [1, 58.4249, 0.03424], [1, 61.4292, 0.03328], [1, 63.886, 0.03257],
+          [1, 65.9026, 0.03204], [1, 67.6236, 0.03165], [1, 69.1645, 0.03139], [1, 70.5994, 0.03124], [1, 71.9687, 0.03117],
+          [1, 73.2812, 0.03118], [1, 74.5388, 0.03125], [1, 75.7488, 0.03137], [1, 76.9186, 0.03154], [1, 78.0497, 0.03174],
+          [1, 79.1458, 0.03197], [1, 80.2113, 0.03222], [1, 81.2487, 0.0325], [1, 82.2587, 0.03279], [1, 83.2418, 0.0331],
+          [1, 84.1996, 0.03342], [1, 85.1348, 0.03376], [1, 86.0477, 0.0341], [1, 86.941, 0.03445], [1, 87.8161, 0.03479],
+        ],
+        female: [
+          [1, 49.1477, 0.0379], [1, 53.6872, 0.0364], [1, 57.0673, 0.03568], [1, 59.8029, 0.0352], [1, 62.0899, 0.03486],
+          [1, 64.0301, 0.03463], [1, 65.7311, 0.03448], [1, 67.2873, 0.03441], [1, 68.7498, 0.0344], [1, 70.1435, 0.03444],
+          [1, 71.4818, 0.03452], [1, 72.771, 0.03464], [1, 74.015, 0.03479], [1, 75.2176, 0.03496], [1, 76.3817, 0.03514],
+          [1, 77.5099, 0.03534], [1, 78.6055, 0.03555], [1, 79.671, 0.03576], [1, 80.7079, 0.03598], [1, 81.7182, 0.0362],
+          [1, 82.7036, 0.03643], [1, 83.6654, 0.03666], [1, 84.604, 0.03688], [1, 85.5202, 0.03711], [1, 86.4153, 0.03734],
+        ],
+      },
+    }
     // 柱内数字统一白字；紫色柱用浅描边，琥珀柱用更深的描边保证对比。
     const SERIES_TEXT_PRIMARY = {
       fill: 'var(--dsw-static-neutral-bluish-00, #ffffff)',
@@ -453,6 +514,52 @@ window.__ModuleLoader__.load({
       const today = new Date()
       today.setHours(0, 0, 0, 0)
       return Math.floor((today.getTime() - birth.getTime()) / 86400000)
+    }
+
+    // ── WHO 生长标准换算 ──
+
+    /** 某月龄的 L / M / S：非整数月龄按相邻两个月线性插值，超出表尾夹到端点。 */
+    function whoLmsAt(kind, sex, months) {
+      const table = WHO_LMS[kind] && WHO_LMS[kind][sex]
+      if (!table) return null
+      const position = Math.min(Math.max(months, 0), table.length - 1)
+      const low = Math.floor(position)
+      const high = Math.min(low + 1, table.length - 1)
+      const ratio = position - low
+      const a = table[low]
+      const b = table[high]
+      return [a[0] + (b[0] - a[0]) * ratio, a[1] + (b[1] - a[1]) * ratio, a[2] + (b[2] - a[2]) * ratio]
+    }
+
+    /** 测量值在给定 L / M / S 下的 z 值（WHO 的 Box-Cox 公式）。 */
+    function whoZScore(value, lms) {
+      if (lms === null || !(value > 0)) return null
+      const [l, m, s] = lms
+      return Math.abs(l) < 1e-9 ? Math.log(value / m) / s : (Math.pow(value / m, l) - 1) / (l * s)
+    }
+
+    /** z 值对应的测量值，用来画百分位线。 */
+    function whoValueAtZ(z, lms) {
+      const [l, m, s] = lms
+      return Math.abs(l) < 1e-9 ? m * Math.exp(s * z) : m * Math.pow(1 + l * s * z, 1 / l)
+    }
+
+    /** 标准正态分布函数（Abramowitz & Stegun 7.1.26），把 z 值换成百分位。 */
+    function normalCdf(z) {
+      const x = Math.abs(z)
+      const t = 1 / (1 + 0.2316419 * x)
+      const poly = t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))))
+      const tail = 0.3989422804014327 * Math.exp(-x * x / 2) * poly
+      return z >= 0 ? 1 - tail : tail
+    }
+
+    /** 某个时刻的月龄；没有出生日期时返回 null。 */
+    function ageInMonths(birthDate, at) {
+      if (!birthDate) return null
+      const birth = Date.parse(birthDate + 'T00:00:00')
+      const time = Date.parse(at)
+      if (!Number.isFinite(birth) || !Number.isFinite(time)) return null
+      return (time - birth) / MONTH_MS
     }
 
     function dayHeading(key, t, lang) {
@@ -1882,9 +1989,202 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // ───────────────────────── WHO 生长曲线 ─────────────────────────
+
+    /** 把一段连续值切成好看的刻度间隔：取最接近的目标步长，避免只剩两条刻度线。 */
+    function niceStep(raw) {
+      const power = Math.pow(10, Math.floor(Math.log10(raw)))
+      const scaled = raw / power
+      const step = scaled < 1.5 ? 1 : scaled < 3 ? 2 : scaled < 7 ? 5 : 10
+      return step * power
+    }
+
+    function WhoChart({ baby, entries, kind, t, onSex }) {
+      const [ref, width] = useElementWidth()
+      const sex = baby.sex === 'male' || baby.sex === 'female' ? baby.sex : null
+      const points = React.useMemo(() => {
+        const source = kind === 'weight'
+          ? dailyWeightPoints(entries).map(point => ({ at: point.at, value: point.grams / 1000 }))
+          : entries.filter(entry => entry.kind === 'height').map(entry => ({ at: entry.at, value: entry.mm / 10 }))
+        return source
+          .map(point => ({ ...point, months: ageInMonths(baby.birthDate, point.at) }))
+          .filter(point => point.months !== null && point.months >= 0 && point.months <= 24)
+          .sort((a, b) => a.months - b.months)
+      }, [entries, kind, baby.birthDate])
+
+      if (!baby.birthDate) {
+        return h('div', { ref, className: 'bt-chart' }, h(Empty, { text: t('whoNeedBirth') }))
+      }
+      if (sex === null) {
+        return h('div', { ref, className: 'bt-chart bt-who-pick' },
+          h('p', { className: 'bt-hint' }, t('whoPickSex')),
+          h('div', { className: 'bt-range' },
+            [['male', t('sexMale')], ['female', t('sexFemale')]].map(([value, label]) => h('button', {
+              key: value,
+              type: 'button',
+              onClick: () => onSex(value),
+            }, label))
+          )
+        )
+      }
+      if (points.length === 0) {
+        return h('div', { ref, className: 'bt-chart' }, h(Empty, { text: t('noData') }))
+      }
+
+      const height = 250
+      const margin = { left: 42, right: 42, top: 26, bottom: 28 }
+      const w = Math.max(width || 320, 260)
+      const innerW = Math.max(10, w - margin.left - margin.right)
+      const innerH = height - margin.top - margin.bottom
+      const last = points[points.length - 1]
+      const xMax = Math.min(24, Math.max(2, Math.ceil(last.months * 1.35)))
+      const steps = 48
+      const series = []
+      for (let index = 0; index <= steps; index += 1) {
+        const months = (index / steps) * xMax
+        const lms = whoLmsAt(kind, sex, months)
+        series.push({
+          months,
+          p3: whoValueAtZ(-1.881, lms),
+          p15: whoValueAtZ(-1.036, lms),
+          p50: lms[1],
+          p85: whoValueAtZ(1.036, lms),
+          p97: whoValueAtZ(1.881, lms),
+        })
+      }
+      const spread = series.flatMap(row => [row.p3, row.p97]).concat(points.map(point => point.value))
+      const rawLow = Math.min(...spread)
+      const rawHigh = Math.max(...spread)
+      const pad = Math.max((rawHigh - rawLow) * 0.04, kind === 'weight' ? 0.05 : 0.3)
+      const low = rawLow - pad
+      const high = rawHigh + pad
+      const xOf = months => margin.left + (months / xMax) * innerW
+      const yOf = value => margin.top + innerH - ((value - low) / (high - low)) * innerH
+      const pathOf = (loKey, hiKey) => {
+        const upper = series.map((row, index) => (index === 0 ? 'M' : 'L') + xOf(row.months).toFixed(1) + ' ' + yOf(row[hiKey]).toFixed(1)).join(' ')
+        const lower = series.slice().reverse().map(row => 'L' + xOf(row.months).toFixed(1) + ' ' + yOf(row[loKey]).toFixed(1)).join(' ')
+        return upper + ' ' + lower + ' Z'
+      }
+      const medianPath = series.map((row, index) => (index === 0 ? 'M' : 'L') + xOf(row.months).toFixed(1) + ' ' + yOf(row.p50).toFixed(1)).join(' ')
+
+      const axisValue = value => (kind === 'weight' ? value.toFixed(1) : value.toFixed(0))
+      const pointValue = value => (kind === 'weight' ? value.toFixed(2) : value.toFixed(1))
+      const unit = kind === 'weight' ? 'kg' : 'cm'
+      const step = niceStep((high - low) / 4)
+      const yTicks = []
+      for (let value = Math.ceil(low / step) * step; value <= high; value += step) yTicks.push(value)
+      const xStep = xMax <= 6 ? 1 : xMax <= 12 ? 2 : 3
+      const xTicks = []
+      for (let months = 0; months <= xMax; months += xStep) xTicks.push(months)
+
+      const lastLms = whoLmsAt(kind, sex, last.months)
+      const lastZ = whoZScore(last.value, lastLms)
+      const lastPercent = lastZ === null ? null : Math.max(1, Math.min(99, Math.round(normalCdf(lastZ) * 100)))
+      const summary = pointValue(last.value) + ' ' + unit
+        + (lastPercent === null ? '' : ' · P' + lastPercent + ' · z ' + (lastZ > 0 ? '+' : '') + lastZ.toFixed(2))
+
+      return h('div', { ref, className: 'bt-chart' },
+        h('div', { className: 'bt-chart-summary' },
+          h('span', null, t('whoLatest')),
+          h('b', null, summary),
+          h('span', { className: 'bt-chart-sep' }, '·'),
+          h('span', null, t('weightDays', { n: points.length }))
+        ),
+        h('svg', {
+          viewBox: '0 0 ' + w + ' ' + height,
+          width: '100%',
+          height,
+          role: 'img',
+          'aria-label': t('whoTrend') + ' · ' + summary,
+          style: { display: 'block' },
+        },
+          h('path', { d: pathOf('p3', 'p97'), style: { fill: SERIES_PRIMARY, fillOpacity: 0.07, stroke: 'none' } }),
+          h('path', { d: pathOf('p15', 'p85'), style: { fill: SERIES_PRIMARY, fillOpacity: 0.14, stroke: 'none' } }),
+          yTicks.map((value, index) => h('g', { key: 'y' + index },
+            h('line', {
+              x1: margin.left, x2: w - margin.right,
+              y1: yOf(value), y2: yOf(value),
+              style: { stroke: 'var(--dsw-alias-border-l1)' },
+              strokeDasharray: value === yTicks[0] ? '0' : '3 4',
+            }),
+            h('text', {
+              x: margin.left - 8, y: yOf(value) + 3, textAnchor: 'end',
+              style: { fill: 'var(--dsw-alias-label-tertiary)', fontSize: '10px' },
+            }, axisValue(value))
+          )),
+          xTicks.map((months, index) => h('text', {
+            key: 'x' + index,
+            x: xOf(months),
+            y: height - 8,
+            textAnchor: 'middle',
+            style: { fill: 'var(--dsw-alias-label-tertiary)', fontSize: '10px' },
+          }, months + t('whoMonthUnit'))),
+          h('path', { d: medianPath, style: { fill: 'none', stroke: SERIES_PRIMARY }, strokeWidth: 1.6, strokeDasharray: '5 4' }),
+          h('text', { x: w - margin.right + 6, y: yOf(series[series.length - 1].p97) + 3, style: { fill: 'var(--dsw-alias-label-tertiary)', fontSize: '9px' } }, 'P97'),
+          h('text', { x: w - margin.right + 6, y: yOf(series[series.length - 1].p50) + 3, style: { fill: 'var(--dsw-alias-label-secondary)', fontSize: '9px', fontWeight: 600 } }, 'P50'),
+          h('text', { x: w - margin.right + 6, y: yOf(series[series.length - 1].p3) + 3, style: { fill: 'var(--dsw-alias-label-tertiary)', fontSize: '9px' } }, 'P3'),
+          points.map((point, index) => {
+            const isLast = index === points.length - 1
+            return h('circle', {
+              key: 'p' + index,
+              cx: xOf(point.months),
+              cy: yOf(point.value),
+              r: isLast ? 4.2 : 2.8,
+              style: isLast
+                ? { fill: SERIES_PRIMARY, stroke: 'var(--dsw-alias-bg-layer-1)', strokeWidth: 1.5 }
+                : { fill: 'var(--dsw-alias-bg-layer-1)', stroke: SERIES_PRIMARY, strokeWidth: 1.5 },
+            }, h('title', null,
+              t('whoDayLabel', { n: Math.round(point.months * 30.4375) }) + ' · ' + pointValue(point.value) + ' ' + unit
+                + (() => {
+                  const z = whoZScore(point.value, whoLmsAt(kind, sex, point.months))
+                  return z === null ? '' : ' · P' + Math.max(1, Math.min(99, Math.round(normalCdf(z) * 100)))
+                })()
+            ))
+          })
+        )
+      )
+    }
+
+    function WhoCard({ data, entries, actions, t }) {
+      const [kind, setKind] = React.useState('weight')
+      const sex = data.baby.sex === 'male' || data.baby.sex === 'female' ? data.baby.sex : null
+      const pick = value => actions.saveBaby({ name: data.baby.name, birthDate: data.baby.birthDate, sex: value })
+      return h(ChartCard, {
+        title: t('whoTrend'),
+        hint: t('whoHint'),
+        legend: [
+          h(Swatch, { key: 'outer', color: 'rgba(143, 98, 244, 0.16)', label: 'P3–P97' }),
+          h(Swatch, { key: 'inner', color: 'rgba(143, 98, 244, 0.32)', label: 'P15–P85' }),
+          h(Swatch, { key: 'median', color: SERIES_PRIMARY, label: 'P50' }),
+        ],
+      },
+        h('div', { className: 'bt-who-tools' },
+          h('div', { className: 'bt-range', role: 'group', 'aria-label': t('whoTrend') },
+            [['weight', t('weight')], ['height', t('height')]].map(([value, label]) => h('button', {
+              key: value,
+              type: 'button',
+              'data-active': kind === value ? 'true' : undefined,
+              'aria-pressed': kind === value ? 'true' : 'false',
+              onClick: () => setKind(value),
+            }, label))
+          ),
+          sex === null ? null : h('div', { className: 'bt-range', role: 'group', 'aria-label': t('sex') },
+            [['male', t('sexMale')], ['female', t('sexFemale')]].map(([value, label]) => h('button', {
+              key: value,
+              type: 'button',
+              'data-active': sex === value ? 'true' : undefined,
+              'aria-pressed': sex === value ? 'true' : 'false',
+              onClick: () => pick(value),
+            }, label))
+          )
+        ),
+        h(WhoChart, { baby: data.baby, entries, kind, t, onSex: pick })
+      )
+    }
+
     // ───────────────────────────── 趋势 ─────────────────────────────
 
-    function TrendsTab({ data, t, lang }) {
+    function TrendsTab({ data, actions, t, lang }) {
       const [range, setRange] = React.useState(7)
       const days = buildDays(data.entries, range)
       const weights = data.entries.filter(entry => entry.kind === 'weight')
@@ -1910,6 +2210,7 @@ window.__ModuleLoader__.load({
           )
         ),
         h('div', { className: 'bt-charts' },
+          h(WhoCard, { data, entries: data.entries, actions, t }),
           h(ChartCard, {
             title: t('weightTrend'),
             hint: t('weightHint'),
@@ -2385,6 +2686,7 @@ window.__ModuleLoader__.load({
     function SettingsTab({ data, state, actions, t, lang }) {
       const [name, setName] = React.useState(data.baby.name || '')
       const [birthDate, setBirthDate] = React.useState(data.baby.birthDate || '')
+      const [sex, setSex] = React.useState(data.baby.sex || '')
       const [importing, setImporting] = React.useState(false)
       const [confirmingImport, setConfirmingImport] = React.useState(false)
       const fileRef = React.useRef(null)
@@ -2392,9 +2694,10 @@ window.__ModuleLoader__.load({
       React.useEffect(() => {
         setName(data.baby.name || '')
         setBirthDate(data.baby.birthDate || '')
-      }, [data.baby.name, data.baby.birthDate])
+        setSex(data.baby.sex || '')
+      }, [data.baby.name, data.baby.birthDate, data.baby.sex])
 
-      const dirty = name !== (data.baby.name || '') || birthDate !== (data.baby.birthDate || '')
+      const dirty = name !== (data.baby.name || '') || birthDate !== (data.baby.birthDate || '') || sex !== (data.baby.sex || '')
 
       const pickFile = async event => {
         const file = event.target.files && event.target.files[0]
@@ -2435,13 +2738,25 @@ window.__ModuleLoader__.load({
           h(Field, { label: t('birthDate') },
             h('input', { className: 'bt-input', type: 'date', value: birthDate, 'aria-label': t('birthDate'), onChange: event => setBirthDate(event.target.value) })
           ),
+          h(Field, { label: t('sex') },
+            h('select', {
+              className: 'bt-input bt-select',
+              value: sex,
+              'aria-label': t('sex'),
+              onChange: event => setSex(event.target.value),
+            },
+              h('option', { value: '' }, t('sexUnset')),
+              h('option', { value: 'male' }, t('sexMale')),
+              h('option', { value: 'female' }, t('sexFemale'))
+            )
+          ),
           h('div', { className: 'bt-actions-row' },
             h('button', {
               type: 'button',
               className: 'bt-primary',
               disabled: !dirty || state.saving,
               onClick: async () => {
-                const ok = await actions.saveBaby({ name, birthDate: birthDate || null })
+                const ok = await actions.saveBaby({ name, birthDate: birthDate || null, sex: sex || null })
                 if (ok) actions.setNotice({ kind: 'success', text: t('profileSaved') })
               },
             }, state.saving ? t('saving') : t('saveProfile'))
@@ -2557,7 +2872,7 @@ window.__ModuleLoader__.load({
           h('button', { type: 'button', className: 'bt-primary', onClick: () => actions.refresh() }, t('retry'))
         )
       } else if (data) {
-        if (state.tab === 'trends') body = h(TrendsTab, { data, t })
+        if (state.tab === 'trends') body = h(TrendsTab, { data, actions, t })
         else if (state.tab === 'history') body = h(HistoryTab, { data, t, lang: localeId, actions })
         else if (state.tab === 'settings') body = h(SettingsTab, { data, state, actions, t, lang: localeId })
         else body = h(TodayTab, { data, state, actions, t, lang: localeId })
@@ -2690,6 +3005,10 @@ window.__ModuleLoader__.load({
 .bt-field-label { font-size: 12px; line-height: 16px; color: var(--dsw-alias-label-secondary); }
 .bt-input-wrap { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .bt-input { width: 100%; min-width: 0; height: 34px; padding: 0 10px; box-sizing: border-box; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 9px; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; }
+.bt-select { appearance: none; padding-right: 26px; background-image: linear-gradient(45deg, transparent 50%, var(--dsw-alias-label-tertiary) 50%), linear-gradient(135deg, var(--dsw-alias-label-tertiary) 50%, transparent 50%); background-position: calc(100% - 15px) 15px, calc(100% - 10px) 15px; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+.bt-who-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.bt-who-pick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 190px; }
+.bt-who-pick .bt-hint { margin: 0; }
 .bt-input:focus { outline: 2px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 38%, transparent); outline-offset: 1px; border-color: var(--dsw-alias-brand-primary); }
 .bt-suffix { flex: none; font-size: 12px; color: var(--dsw-alias-label-tertiary); }
 .bt-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
