@@ -13,7 +13,7 @@ window.__ModuleLoader__.load({
 
     const ROUTE = 'api/baby-diary'
     const NS = 'babyTracker'
-    const PLUGIN_VERSION = '1.2.0'
+    const PLUGIN_VERSION = '1.4.0'
     const START = { data: null, phase: 'idle', error: null, open: false, tab: 'today', editing: null, saving: false, notice: null, loadedAt: 0, tick: 0, dirty: false }
 
     // ───────────────────────────── 文案 ─────────────────────────────
@@ -46,6 +46,11 @@ window.__ModuleLoader__.load({
         added: '已记录',
         updated: '已更新',
         deleted: '已删除',
+        repeatLast: '按上次再记',
+        repeatLastHint: '沿用上一次的奶量与亲喂侧别，时间记为现在',
+        repeatLastDone: '已按上次记录：{detail}',
+        undo: '撤销',
+        undone: '已撤销',
         invalidTime: '请选择有效的时间',
         needFeed: '母乳、奶粉或亲喂时长至少填一项',
         nurseMin: '亲喂时长（分钟）',
@@ -68,13 +73,21 @@ window.__ModuleLoader__.load({
         needHeight: '请输入身高',
         heightDelta: '较上次 {delta}',
         diaper: '尿布',
+        diaperQuickPee: '小便 +1',
+        diaperQuickPoop: '大便 +1',
+        diaperRecorded: '已记录：{detail}',
         supplement: '补充',
         d3: '维生素D3',
         probiotic: '益生菌',
+        supplementTapHint: '点击打卡',
+        supplementTapToRecord: '点一下记为现在',
+        supplementDone: '今天已完成',
+        supplementRecorded: '已记录：{item}',
         time: '时间',
         now: '现在',
         breastMilk: '母乳',
         formula: '奶粉',
+        quickFormula: '常用奶粉',
         ml: 'ml',
         weightKg: '体重（kg）',
         pee: '小便',
@@ -116,7 +129,7 @@ window.__ModuleLoader__.load({
         noRecordsToday: '今天还没有记录',
         noRecordsHint: '用左侧表单记下第一次喂奶，趋势会在这里慢慢长出来。',
         noData: '暂无数据',
-        trendsRange: '范围',
+        trendsRange: '奶量 / 尿布范围',
         range7: '近 7 天',
         range30: '近 30 天',
         weightTrend: '体重曲线',
@@ -136,14 +149,19 @@ window.__ModuleLoader__.load({
         feedSum: '合计 {sum} ml',
         feedAverage: '平均 {avg} ml',
         noFeedAmount: '这一天没有记录奶量',
+        nurseOnly: '这一天只记了亲喂：{n} 分钟',
+        nurseInDay: '亲喂 {n} 分钟',
         todayLabel: '今日',
         milkAverageLabel: '日均',
-        milkAverageHint: '按有记录的天数计算',
+        milkAverageHint: '按已完整过去的天数计算，不含今天',
         diaperHint: '小便 + 大便，按天堆叠',
         periodHint: '近 {n} 天各时段的奶量合计',
-        supplementHint: '维生素D3 每天 1 次，益生菌每天 2 次',
+        supplementHint: '近 7 天 · 维生素D3 每天 1 次，益生菌每天 2 次',
         weightEmpty: '记录两次体重后就能看到曲线',
-        historyTitle: '最近 30 天',
+        historyTitle: '记录',
+        historyDays: '{n} 天',
+        historyShowAll: '展开全部 {n} 天',
+        historyShowRecent: '只看最近 30 天',
         historyEmpty: '还没有任何记录',
         historyMeta: '{milk} · 小便 {pee} · 大便 {poop}',
         dayToday: '今天',
@@ -207,6 +225,11 @@ window.__ModuleLoader__.load({
         added: 'Recorded',
         updated: 'Updated',
         deleted: 'Deleted',
+        repeatLast: 'Log again',
+        repeatLastHint: 'Same amount and nursing side as last time, recorded now',
+        repeatLastDone: 'Logged again: {detail}',
+        undo: 'Undo',
+        undone: 'Undone',
         invalidTime: 'Choose a valid time',
         needFeed: 'Enter milk, formula, or nursing minutes',
         nurseMin: 'Nursing (minutes)',
@@ -229,13 +252,21 @@ window.__ModuleLoader__.load({
         needHeight: 'Enter a height',
         heightDelta: '{delta} since last',
         diaper: 'Diaper',
+        diaperQuickPee: 'Pee +1',
+        diaperQuickPoop: 'Poop +1',
+        diaperRecorded: 'Recorded: {detail}',
         supplement: 'Supp.',
         d3: 'Vitamin D3',
         probiotic: 'Probiotic',
+        supplementTapHint: 'Tap to log',
+        supplementTapToRecord: 'Tap to record it now',
+        supplementDone: 'Done for today',
+        supplementRecorded: 'Recorded: {item}',
         time: 'Time',
         now: 'Now',
         breastMilk: 'Breast milk',
         formula: 'Formula',
+        quickFormula: 'Common formula',
         ml: 'ml',
         weightKg: 'Weight (kg)',
         pee: 'Pee',
@@ -277,7 +308,7 @@ window.__ModuleLoader__.load({
         noRecordsToday: 'No records today',
         noRecordsHint: 'Log the first feeding on the left; trends grow from here.',
         noData: 'No data',
-        trendsRange: 'Range',
+        trendsRange: 'Milk & diaper range',
         range7: 'Last 7 days',
         range30: 'Last 30 days',
         weightTrend: 'Weight curve',
@@ -297,14 +328,19 @@ window.__ModuleLoader__.load({
         feedSum: '{sum} ml total',
         feedAverage: '{avg} ml avg',
         noFeedAmount: 'No milk volume recorded this day',
+        nurseOnly: 'Nursing only this day: {n} min',
+        nurseInDay: 'Nursing {n} min',
         todayLabel: 'Today',
         milkAverageLabel: 'Daily avg',
-        milkAverageHint: 'Averaged over days with records',
+        milkAverageHint: 'Averaged over complete days, excluding today',
         diaperHint: 'Pee + poop, stacked per day',
         periodHint: 'Milk total per time bucket over {n} days',
-        supplementHint: 'Vitamin D3 once daily; probiotic twice daily',
+        supplementHint: 'Last 7 days · Vitamin D3 once daily; probiotic twice daily',
         weightEmpty: 'Two weigh-ins reveal the curve',
-        historyTitle: 'Last 30 days',
+        historyTitle: 'History',
+        historyDays: '{n} days',
+        historyShowAll: 'Show all {n} days',
+        historyShowRecent: 'Last 30 days only',
         historyEmpty: 'No records yet',
         historyMeta: '{milk} · pee {pee} · poop {poop}',
         dayToday: 'Today',
@@ -898,14 +934,14 @@ window.__ModuleLoader__.load({
       }, children)
     }
 
-    function StatCard({ label, value, unit, foot }) {
+    function StatCard({ label, value, unit, foot, action }) {
       return h('div', { className: 'bt-card' },
         h('span', { className: 'bt-card-label' }, label),
         h('span', { className: 'bt-card-value' },
           h('span', null, value),
           unit ? h('span', { className: 'bt-card-unit' }, unit) : null
         ),
-        foot ? h('span', { className: 'bt-card-foot' }, foot) : null
+        action || (foot ? h('span', { className: 'bt-card-foot' }, foot) : null)
       )
     }
 
@@ -989,7 +1025,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function GrowthChart({ entries, t, valueOf, formatValue, unit, summaryLabel, title, minPad, color, gradientId, countLabel }) {
+    function GrowthChart({ entries, t, valueOf, formatValue, axisFormat, unit, summaryLabel, title, minPad, color, gradientId, countLabel }) {
       const [ref, width] = useElementWidth()
       const points = React.useMemo(() => entries
         .slice()
@@ -1015,6 +1051,9 @@ window.__ModuleLoader__.load({
       low -= pad
       high += pad
       if (high === low) { low -= minPad; high += minPad }
+      const axis = niceRange(low, high, 4)
+      low = axis.low
+      high = axis.high
 
       const xOf = time => single
         ? margin.left + innerW / 2
@@ -1023,7 +1062,7 @@ window.__ModuleLoader__.load({
       const line = points.map((point, index) => (index === 0 ? 'M' : 'L') + xOf(point.time).toFixed(1) + ' ' + yOf(point.value).toFixed(1)).join(' ')
       const baseline = (margin.top + innerH).toFixed(1)
       const area = line + ' L' + xOf(last).toFixed(1) + ' ' + baseline + ' L' + xOf(first).toFixed(1) + ' ' + baseline + ' Z'
-      const ticks = [low, (low + high) / 2, high]
+      const ticks = axis.ticks
       const xLabels = []
       if (single) xLabels.push({ time: first, anchor: 'middle' })
       else {
@@ -1033,6 +1072,23 @@ window.__ModuleLoader__.load({
       }
 
       const latestPoint = points[points.length - 1]
+      const formatAxis = axisFormat || formatValue
+      // 点多的时候只标首、末、最高、最低，其余靠悬停提示，避免数字挤成一片。
+      const labeledPoints = new Set()
+      if (points.length <= 10) {
+        points.forEach((point, index) => labeledPoints.add(index))
+      } else {
+        let lowIndex = 0
+        let highIndex = 0
+        points.forEach((point, index) => {
+          if (point.value < points[lowIndex].value) lowIndex = index
+          if (point.value > points[highIndex].value) highIndex = index
+        })
+        labeledPoints.add(0)
+        labeledPoints.add(lowIndex)
+        labeledPoints.add(highIndex)
+        labeledPoints.add(points.length - 1)
+      }
       const chartLabel = title + ' · ' + summaryLabel + ' ' + formatValue(latestPoint.value) + ' ' + unit
 
       return h('div', { ref, className: 'bt-chart' },
@@ -1054,12 +1110,12 @@ window.__ModuleLoader__.load({
               x1: margin.left, x2: w - margin.right,
               y1: yOf(tick), y2: yOf(tick),
               style: { stroke: 'var(--dsw-alias-border-l1)' },
-              strokeDasharray: index === ticks.length - 1 ? '0' : '3 4',
+              strokeDasharray: index === 0 ? '0' : '3 4',
             }),
             h('text', {
               x: margin.left - 8, y: yOf(tick) + 3, textAnchor: 'end',
               style: { fill: 'var(--dsw-alias-label-tertiary)', fontSize: '10px' },
-            }, formatValue(tick))
+            }, formatAxis(tick))
           )),
           xLabels.map((label, index) => h('text', {
             key: 'x' + index,
@@ -1086,12 +1142,12 @@ window.__ModuleLoader__.load({
                 style: { fill: 'var(--dsw-alias-bg-layer-1)', stroke: color },
                 strokeWidth: 2,
               }, h('title', null, point.tooltip || (formatValue(point.value) + ' ' + unit + ' · ' + dayShortLabel(new Date(point.time), 'zh')))),
-              h('text', {
+              labeledPoints.has(index) ? h('text', {
                 x: xOf(point.time),
                 y: labelY,
                 textAnchor: 'middle',
                 style: { fill: 'var(--dsw-alias-label-secondary)', fontSize: '9px', fontWeight: 600 },
-              }, formatValue(point.value))
+              }, formatValue(point.value)) : null
             )
           })
         )
@@ -1108,6 +1164,7 @@ window.__ModuleLoader__.load({
         entries: days, t,
         valueOf: entry => entry.grams,
         formatValue: formatKg,
+        axisFormat: value => (value / 1000).toFixed(1),
         unit: 'kg',
         summaryLabel: t('latestWeight'),
         title: t('weightTrend'),
@@ -1123,6 +1180,7 @@ window.__ModuleLoader__.load({
         entries, t,
         valueOf: entry => entry.mm,
         formatValue: formatCm,
+        axisFormat: value => (value / 10).toFixed(1),
         unit: 'cm',
         summaryLabel: t('latestHeight'),
         title: t('heightTrend'),
@@ -1146,15 +1204,19 @@ window.__ModuleLoader__.load({
       const innerW = Math.max(10, w - margin.left - margin.right)
       const innerH = height - margin.top - margin.bottom
       const totals = days.map(day => day.breast + day.formula)
-      const max = Math.max(1, ...totals)
+      const peakTotal = Math.max(...totals)
+      const axis = niceAxisMax(peakTotal, 5)
+      const max = axis.max
       const slot = innerW / days.length
       const barWidth = Math.max(3, Math.min(18, slot * 0.55))
       const yOf = value => margin.top + innerH - (value / max) * innerH
       const every = axisEvery(days.length)
-      const milkTotal = days.reduce((sum, day) => sum + day.breast + day.formula, 0)
-      const todayTotal = totals[totals.length - 1] || 0
-      const recordedDays = totals.filter(total => total > 0).length
-      const average = recordedDays > 0 ? Math.round(milkTotal / recordedDays) : 0
+      // 今天还没过完，算进日均会把均值拉低；日均只统计完整过去的天数。
+      const complete = days.slice(0, -1)
+      const completeTotal = complete.reduce((sum, day) => sum + day.breast + day.formula, 0)
+      const completeDays = complete.filter(day => day.breast + day.formula > 0).length
+      const average = completeDays > 0 ? Math.round(completeTotal / completeDays) : null
+      const todayTotal = totals[days.length - 1] || 0
       const nurseTotal = days.reduce((sum, day) => sum + (day.nurseMin || 0), 0)
       const labelEvery = days.length <= 10
 
@@ -1164,7 +1226,7 @@ window.__ModuleLoader__.load({
           h('b', null, todayTotal + ' ml'),
           h('span', { className: 'bt-chart-sep' }, '·'),
           h('span', { title: t('milkAverageHint') }, t('milkAverageLabel')),
-          h('b', { title: t('milkAverageHint') }, average + ' ml'),
+          h('b', { title: t('milkAverageHint') }, average === null ? t('noDataShort') : average + ' ml'),
           nurseTotal > 0 ? h('span', { className: 'bt-chart-sep' }, '·') : null,
           nurseTotal > 0 ? h('span', null, t('nurseShort') + ' ' + nurseTotal + ' ' + t('minutes')) : null
         ),
@@ -1173,10 +1235,10 @@ window.__ModuleLoader__.load({
           width: '100%',
           height,
           role: 'img',
-          'aria-label': t('milkTrend') + ' · ' + t('todayLabel') + ' ' + todayTotal + ' ml · ' + t('milkAverageLabel') + ' ' + average + ' ml',
+          'aria-label': t('milkTrend') + ' · ' + t('todayLabel') + ' ' + todayTotal + ' ml · ' + t('milkAverageLabel') + ' ' + (average === null ? t('noDataShort') : average + ' ml'),
           style: { display: 'block' },
         },
-          [0, max / 2, max].map((tick, index) => h('g', { key: 'y' + index },
+          axis.ticks.map((tick, index) => h('g', { key: 'y' + index },
             h('line', {
               x1: margin.left, x2: w - margin.right, y1: yOf(tick), y2: yOf(tick),
               style: { stroke: 'var(--dsw-alias-border-l1)' },
@@ -1193,7 +1255,8 @@ window.__ModuleLoader__.load({
             const formulaHeight = (day.formula / max) * innerH
             const base = margin.top + innerH
             const total = day.breast + day.formula
-            const showValue = labelEvery || index === days.length - 1 || total === max
+            const both = day.breast > 0 && day.formula > 0
+            const showValue = labelEvery || index === days.length - 1 || total === peakTotal
             return h('g', { key: day.key },
               day.breast > 0 ? h('rect', {
                 x: center - barWidth / 2,
@@ -1211,19 +1274,19 @@ window.__ModuleLoader__.load({
                 rx: 2,
                 style: { fill: SERIES_SECONDARY },
               }, h('title', null, day.key + ' · ' + t('formula') + ' ' + day.formula + ' ml')) : null,
-              labelEvery && barWidth >= 12 && day.breast > 0 && breastHeight >= 9 ? h('text', {
+              labelEvery && both && barWidth >= 14 && breastHeight >= 14 ? h('text', {
                 x: center,
                 y: base - breastHeight / 2 + 3,
                 textAnchor: 'middle',
                 style: SERIES_TEXT_PRIMARY,
               }, String(day.breast)) : null,
-              labelEvery && barWidth >= 12 && day.formula > 0 && formulaHeight >= 9 ? h('text', {
+              labelEvery && both && barWidth >= 14 && formulaHeight >= 14 ? h('text', {
                 x: center,
                 y: base - breastHeight - formulaHeight / 2 + 3,
                 textAnchor: 'middle',
                 style: SERIES_TEXT_SECONDARY,
               }, String(day.formula)) : null,
-              index % every === 0 ? h('text', {
+              index % every === 0 || index === days.length - 1 ? h('text', {
                 x: center,
                 y: height - 7,
                 textAnchor: 'middle',
@@ -1250,6 +1313,9 @@ window.__ModuleLoader__.load({
       const feeds = entries
         .filter(entry => entry.kind === 'feed' && dateKeyOf(entry.at) === dayKey && entry.breastMl + entry.formulaMl > 0)
         .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
+      const nurseMin = entries.reduce((sum, entry) => (
+        entry.kind === 'feed' && dateKeyOf(entry.at) === dayKey ? sum + (entry.nurseMin || 0) : sum
+      ), 0)
       const shift = delta => {
         const [year, month, day] = dayKey.split('-').map(Number)
         const date = new Date(year, month - 1, day)
@@ -1269,7 +1335,7 @@ window.__ModuleLoader__.load({
         isToday ? null : h('button', { type: 'button', className: 'bt-link', onClick: () => setSelectedDay(todayKey) }, t('dayToday'))
       )
       if (feeds.length === 0) {
-        return h('div', { ref, className: 'bt-chart' }, selector, h(Empty, { text: t('noFeedAmount') }))
+        return h('div', { ref, className: 'bt-chart' }, selector, h(Empty, { text: nurseMin > 0 ? t('nurseOnly', { n: nurseMin }) : t('noFeedAmount') }))
       }
 
       const amounts = feeds.map(entry => entry.breastMl + entry.formulaMl)
@@ -1310,7 +1376,9 @@ window.__ModuleLoader__.load({
           h('span', { className: 'bt-chart-sep' }, '·'),
           h('span', null, t('feedSum', { sum })),
           h('span', { className: 'bt-chart-sep' }, '·'),
-          h('span', null, t('feedAverage', { avg: average }))
+          h('span', null, t('feedAverage', { avg: average })),
+          nurseMin > 0 ? h('span', { className: 'bt-chart-sep' }, '·') : null,
+          nurseMin > 0 ? h('span', null, t('nurseInDay', { n: nurseMin })) : null
         ),
         h('svg', {
           viewBox: '0 0 ' + w + ' ' + height,
@@ -1340,12 +1408,6 @@ window.__ModuleLoader__.load({
             strokeWidth: 1,
             strokeDasharray: '5 4',
           }),
-          h('text', {
-            x: w - margin.right,
-            y: Math.max(11, yOf(average) - 5),
-            textAnchor: 'end',
-            style: { fill: SERIES_SECONDARY, fontSize: '9px', fontWeight: 600 },
-          }, t('feedAverage', { avg: average })),
           h('path', { d: line, style: { fill: 'none', stroke: SERIES_PRIMARY }, strokeWidth: 2, strokeLinejoin: 'round', strokeLinecap: 'round' }),
           points.map((point, index) => h('g', { key: 'p' + index },
             h('circle', {
@@ -1382,12 +1444,14 @@ window.__ModuleLoader__.load({
       const w = Math.max(width || 320, 240)
       const innerW = Math.max(10, w - margin.left - margin.right)
       const innerH = height - margin.top - margin.bottom
-      const max = Math.max(1, ...totals)
+      const peakTotal = Math.max(...totals)
+      const axis = niceAxisMax(peakTotal, 5)
+      const max = axis.max
       const slot = innerW / days.length
       const barWidth = Math.max(4, Math.min(20, slot * 0.5))
       const yOf = value => margin.top + innerH - (value / max) * innerH
       const every = axisEvery(days.length)
-      const ticks = max <= 5 ? Array.from({ length: max + 1 }, (_, index) => index) : [0, Math.round(max / 2), max]
+      const ticks = axis.ticks
       const lastIndex = days.length - 1
       const today = days[lastIndex]
       const todayPee = today.pee
@@ -1420,15 +1484,16 @@ window.__ModuleLoader__.load({
             h('text', {
               x: margin.left - 6, y: yOf(tick) + 3, textAnchor: 'end',
               style: { fill: 'var(--dsw-alias-label-tertiary)', fontSize: '10px' },
-            }, String(tick))
+            }, String(Math.round(tick)))
           )),
           days.map((day, index) => {
             const center = margin.left + slot * (index + 0.5)
             const base = margin.top + innerH
             const total = day.pee + day.poop
+            const both = day.pee > 0 && day.poop > 0
             const peeHeight = (day.pee / max) * innerH
             const poopHeight = (day.poop / max) * innerH
-            const showValue = labelEvery || index === lastIndex || total === max
+            const showValue = labelEvery || index === lastIndex || total === peakTotal
             return h('g', { key: day.key },
               day.pee > 0 ? h('rect', {
                 x: center - barWidth / 2,
@@ -1446,19 +1511,19 @@ window.__ModuleLoader__.load({
                 rx: 2,
                 style: { fill: SERIES_SECONDARY },
               }, h('title', null, day.key + ' · ' + t('poop') + ' ' + day.poop)) : null,
-              day.pee > 0 && peeHeight >= 9 ? h('text', {
+              labelEvery && both && barWidth >= 14 && peeHeight >= 12 ? h('text', {
                 x: center,
                 y: base - peeHeight / 2 + 3,
                 textAnchor: 'middle',
                 style: SERIES_TEXT_PRIMARY,
               }, String(day.pee)) : null,
-              day.poop > 0 && poopHeight >= 9 ? h('text', {
+              labelEvery && both && barWidth >= 14 && poopHeight >= 12 ? h('text', {
                 x: center,
                 y: base - peeHeight - poopHeight / 2 + 3,
                 textAnchor: 'middle',
                 style: SERIES_TEXT_SECONDARY,
               }, String(day.poop)) : null,
-              index % every === 0 ? h('text', {
+              index % every === 0 || index === days.length - 1 ? h('text', {
                 x: center,
                 y: height - 7,
                 textAnchor: 'middle',
@@ -1485,7 +1550,8 @@ window.__ModuleLoader__.load({
       const w = Math.max(width || 320, 260)
       const innerW = Math.max(10, w - margin.left - margin.right)
       const innerH = height - margin.top - margin.bottom
-      const max = Math.max(1, ...buckets.map(bucket => bucket.total))
+      const axis = niceAxisMax(Math.max(...buckets.map(bucket => bucket.total)), 5)
+      const max = axis.max
       const slot = innerW / buckets.length
       const barWidth = Math.max(4, Math.min(20, slot * 0.5))
       const yOf = value => margin.top + innerH - (value / max) * innerH
@@ -1493,7 +1559,7 @@ window.__ModuleLoader__.load({
 
       return h('div', { ref, className: 'bt-chart' },
         h('svg', { viewBox: '0 0 ' + w + ' ' + height, width: '100%', height, role: 'img', 'aria-label': t('periodTrend') + ' · ' + peak.label + ' ' + peak.total + ' ml', style: { display: 'block' } },
-          [0, max / 2, max].map((tick, index) => h('g', { key: 'y' + index },
+          axis.ticks.map((tick, index) => h('g', { key: 'y' + index },
             h('line', {
               x1: margin.left, x2: w - margin.right, y1: yOf(tick), y2: yOf(tick),
               style: { stroke: 'var(--dsw-alias-border-l1)' },
@@ -1639,6 +1705,24 @@ window.__ModuleLoader__.load({
       const [localError, setLocalError] = React.useState(null)
       const atTouched = React.useRef(false)
 
+      // 最近常用的奶粉量：从历史里取出现次数最多的几档，让高频记录一键完成。
+      const quickAmounts = React.useMemo(() => {
+        const counts = new Map()
+        let seen = 0
+        // 只看最近 60 次奶瓶喂养，奶量会随月龄变化，让快选跟着最近的记录走。
+        for (let index = data.entries.length - 1; index >= 0 && seen < 60; index -= 1) {
+          const entry = data.entries[index]
+          if (entry.kind !== 'feed' || !(entry.formulaMl > 0)) continue
+          seen += 1
+          counts.set(entry.formulaMl, (counts.get(entry.formulaMl) || 0) + 1)
+        }
+        const ranked = [...counts.entries()]
+          .sort((a, b) => b[1] - a[1] || a[0] - b[0])
+          .slice(0, 4)
+          .map(([amount]) => amount)
+        return ranked.length > 0 ? ranked : [60, 90, 120]
+      }, [data.entries])
+
       React.useEffect(() => {
         if (!editing) return
         setMode(editing.kind)
@@ -1751,11 +1835,12 @@ window.__ModuleLoader__.load({
         }
         if (note.trim() !== '') entry.note = note.trim()
         const wasEditing = editing !== null
-        const ok = await actions.saveEntry(editing ? editing.id : null, entry)
-        if (ok) {
-          reset()
-          actions.setNotice({ kind: 'success', text: wasEditing ? t('updated') : t('added') })
-        }
+        const saved = await actions.saveEntry(editing ? editing.id : null, entry)
+        if (saved === false) return
+        reset()
+        actions.setNotice(wasEditing
+          ? { kind: 'success', text: t('updated') }
+          : { kind: 'success', text: t('added'), undoId: saved })
       }
 
       const todaySupplements = data.entries.filter(entry => entry.kind === 'supplement' && dateKeyOf(entry.at) === dateKeyOf(new Date()))
@@ -1799,6 +1884,17 @@ window.__ModuleLoader__.load({
           h('div', { className: 'bt-row' },
             h(Field, { label: t('breastMilk') }, h(NumberInput, { value: breast, onChange: setBreast, min: 0, max: 2000, step: 5, suffix: 'ml', placeholder: '0', ariaLabel: t('breastMilk') })),
             h(Field, { label: t('formula') }, h(NumberInput, { value: formula, onChange: setFormula, min: 0, max: 2000, step: 5, suffix: 'ml', placeholder: '0', ariaLabel: t('formula') }))
+          ),
+          h('div', { className: 'bt-quick-row', role: 'group', 'aria-label': t('quickFormula') },
+            h('span', { className: 'bt-quick-label' }, t('quickFormula')),
+            quickAmounts.map(amount => h('button', {
+              key: amount,
+              type: 'button',
+              className: 'bt-quick-chip',
+              'data-active': formula === String(amount) ? 'true' : undefined,
+              'aria-pressed': formula === String(amount) ? 'true' : 'false',
+              onClick: () => setFormula(String(amount)),
+            }, String(amount)))
           ),
           h('div', { className: 'bt-row' },
             h(Field, { label: t('nurseMin') }, h(NumberInput, { value: nurseMin, onChange: setNurseMin, min: 0, max: 240, step: 1, suffix: t('minutes'), placeholder: '0', ariaLabel: t('nurseMin') })),
@@ -1887,6 +1983,13 @@ window.__ModuleLoader__.load({
         milkFoot.push(t('breastShort') + ' ' + milk.breast + ' · ' + t('formulaShort') + ' ' + milk.formula)
       }
       if (milk.nurseMin > 0) milkFoot.push(t('nurseShort') + ' ' + milk.nurseMin + ' ' + t('minutes'))
+      const supplementChips = [['d3', t('d3')], ['probiotic', t('probiotic')]].map(([key, label]) => {
+        const status = supplementStatus(supplements, key)
+        const detail = key === 'probiotic'
+          ? probioticDetail(status.count, status.target, lastSupplementAt(data.entries, 'probiotic'), t)
+          : supplementDetail(status, t)
+        return { key, label, status, detail }
+      })
 
       return h('div', { className: 'bt-today' },
         h('div', { className: 'bt-form-col' },
@@ -1906,6 +2009,15 @@ window.__ModuleLoader__.load({
               ? h('span', { className: 'bt-last-feed-gap' },
                 h('span', null, t('intervalLabel')),
                 h('b', null, intervalText(minutesSince(lastFeed.at), t)))
+              : null,
+            lastFeed
+              ? h('button', {
+                type: 'button',
+                className: 'bt-repeat',
+                title: t('repeatLastHint') + ' · ' + feedAmountText(lastFeed, t),
+                disabled: state.saving || state.editing !== null,
+                onClick: () => actions.repeatLastFeed(lastFeed),
+              }, t('repeatLast'))
               : null
           ),
           h('div', { className: 'bt-cards' },
@@ -1925,7 +2037,20 @@ window.__ModuleLoader__.load({
               label: t('todayDiaper'),
               value: diaper.pee + ' / ' + diaper.poop,
               unit: t('timesUnit'),
-              foot: t('pee') + ' ' + diaper.pee + ' · ' + t('poop') + ' ' + diaper.poop,
+              action: h('div', { className: 'bt-card-buttons' },
+                h('button', {
+                  type: 'button',
+                  className: 'bt-mini',
+                  disabled: state.saving,
+                  onClick: () => actions.quickDiaper(1, 0),
+                }, t('diaperQuickPee')),
+                h('button', {
+                  type: 'button',
+                  className: 'bt-mini',
+                  disabled: state.saving,
+                  onClick: () => actions.quickDiaper(0, 1),
+                }, t('diaperQuickPoop'))
+              ),
             }),
             h(StatCard, {
               label: t('latestWeight'),
@@ -1945,20 +2070,22 @@ window.__ModuleLoader__.load({
             })
           ),
           h('div', { className: 'bt-supp-strip' },
-            [['d3', t('d3')], ['probiotic', t('probiotic')]].map(([key, label]) => {
-              const status = supplementStatus(supplements, key)
-              const detail = key === 'probiotic'
-                ? probioticDetail(status.count, status.target, lastSupplementAt(data.entries, 'probiotic'), t)
-                : supplementDetail(status, t)
-              return h('span', {
-                key,
-                className: 'bt-supp-chip' + (status.done ? ' is-done' : status.partial ? ' is-partial' : ''),
-              },
-                status.done ? h(CheckIcon, { size: 13 }) : h(PillIcon, { size: 13 }),
-                label,
-                h('span', { className: 'bt-supp-time' }, detail)
-              )
-            })
+            supplementChips.map(chip => h('button', {
+              key: chip.key,
+              type: 'button',
+              className: 'bt-supp-chip bt-supp-action'
+                + (chip.status.done ? ' is-done' : chip.status.partial ? ' is-partial' : ''),
+              disabled: state.saving || chip.status.done,
+              title: chip.status.done ? t('supplementDone') : t('supplementTapToRecord'),
+              onClick: () => actions.quickSupplement(chip.key),
+            },
+              chip.status.done ? h(CheckIcon, { size: 13 }) : h(PillIcon, { size: 13 }),
+              chip.label,
+              h('span', { className: 'bt-supp-time' }, chip.detail)
+            )),
+            supplementChips.some(chip => !chip.status.done)
+              ? h('span', { className: 'bt-supp-hint' }, t('supplementTapHint'))
+              : null
           ),
           h('section', { className: 'bt-section' },
             h('div', { className: 'bt-section-head' },
@@ -1997,6 +2124,31 @@ window.__ModuleLoader__.load({
       const scaled = raw / power
       const step = scaled < 1.5 ? 1 : scaled < 3 ? 2 : scaled < 7 ? 5 : 10
       return step * power
+    }
+
+    /** 数值轴从 0 开始：上限向上取整到 1/2/5×10ⁿ，刻度也按同一档步长排。 */
+    function niceAxisMax(rawMax, target) {
+      const safe = Math.max(rawMax, 1)
+      const step = niceStep(safe / Math.max(2, target - 1))
+      const max = Math.ceil(safe / step) * step
+      const ticks = []
+      for (let value = 0; value <= max + step * 1e-6; value += step) {
+        ticks.push(Number(value.toFixed(6)))
+      }
+      return { max, ticks }
+    }
+
+    /** 数值轴不要求从 0 开始：把上下界向外取整到同一档步长，用于体重/身高曲线。 */
+    function niceRange(low, high, target) {
+      const span = Math.max(high - low, 1e-9)
+      const step = niceStep(span / Math.max(2, target - 1))
+      const axisLow = Math.floor(low / step) * step
+      const axisHigh = Math.ceil(high / step) * step
+      const ticks = []
+      for (let value = axisLow; value <= axisHigh + step * 1e-6; value += step) {
+        ticks.push(Number(value.toFixed(6)))
+      }
+      return { low: axisLow, high: axisHigh, ticks }
     }
 
     function WhoChart({ baby, entries, kind, t, onSex }) {
@@ -2247,27 +2399,31 @@ window.__ModuleLoader__.load({
     // ───────────────────────────── 历史 ─────────────────────────────
 
     function HistoryTab({ data, t, lang, actions }) {
+      const [expanded, setExpanded] = React.useState(false)
       const groups = new Map()
-      const cutoff = new Date()
-      cutoff.setHours(0, 0, 0, 0)
-      cutoff.setDate(cutoff.getDate() - 29)
-      const cutoffMs = cutoff.getTime()
       for (const entry of data.entries) {
-        if (Date.parse(entry.at) < cutoffMs) continue
         const key = dateKeyOf(entry.at)
         if (!groups.has(key)) groups.set(key, [])
         groups.get(key).push(entry)
       }
-      const keys = [...groups.keys()].sort().reverse()
+      const allKeys = [...groups.keys()].sort().reverse()
+      const cutoff = new Date()
+      cutoff.setHours(0, 0, 0, 0)
+      cutoff.setDate(cutoff.getDate() - 29)
+      const cutoffMs = cutoff.getTime()
+      const keys = expanded ? allKeys : allKeys.filter(key => {
+        const [year, month, day] = key.split('-').map(Number)
+        return new Date(year, month - 1, day).getTime() >= cutoffMs
+      })
 
-      if (keys.length === 0) {
+      if (allKeys.length === 0) {
         return h('div', { className: 'bt-empty' }, h('strong', null, t('historyEmpty')))
       }
 
       return h('div', { className: 'bt-history' },
         h('div', { className: 'bt-section-head' },
           h('h3', { className: 'bt-section-title' }, t('historyTitle')),
-          h('span', { className: 'bt-section-meta' }, String(keys.length))
+          h('span', { className: 'bt-section-meta' }, t('historyDays', { n: keys.length }))
         ),
         h('div', { className: 'bt-days' },
         keys.map(key => {
@@ -2295,7 +2451,15 @@ window.__ModuleLoader__.load({
             })))
           )
         })
-        )
+        ),
+        allKeys.length > 30 || expanded
+          ? h('div', { className: 'bt-history-more' },
+            h('button', {
+              type: 'button',
+              className: 'bt-secondary',
+              onClick: () => setExpanded(value => !value),
+            }, expanded ? t('historyShowRecent') : t('historyShowAll', { n: allKeys.length })))
+          : null
       )
     }
 
@@ -2917,7 +3081,16 @@ window.__ModuleLoader__.load({
               onClick: () => actions.setTab(key),
             }, label))
           ),
-          state.notice ? h('div', { className: 'bt-notice bt-notice-' + state.notice.kind, role: 'status' }, state.notice.text) : null,
+          state.notice ? h('div', { className: 'bt-notice bt-notice-' + state.notice.kind, role: 'status' },
+            h('span', { className: 'bt-notice-text' }, state.notice.text),
+            state.notice.undoId
+              ? h('button', {
+                type: 'button',
+                className: 'bt-link bt-notice-undo',
+                onClick: () => actions.undo(state.notice.undoId),
+              }, t('undo'))
+              : null
+          ) : null,
           h('div', { className: 'bt-body', ref: bodyRef },
             h(PanelBoundary, { title: t('renderError'), retryLabel: t('retry') }, body)
           ),
@@ -2978,7 +3151,9 @@ window.__ModuleLoader__.load({
 .bt-tab:hover { background: var(--dsw-alias-interactive-bg-hover); }
 .bt-tab[data-active] { color: var(--dsw-alias-label-primary); font-weight: 500; }
 .bt-tab[data-active]::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -0.5px; height: 2px; border-radius: 2px; background: var(--dsw-alias-brand-primary); }
-.bt-notice { flex: none; margin: 10px 18px 0; padding: 8px 10px; border-radius: 8px; font-size: 12px; line-height: 18px; }
+.bt-notice { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 18px 0; padding: 8px 10px; border-radius: 8px; font-size: 12px; line-height: 18px; }
+.bt-notice-text { flex: 1; min-width: 0; }
+.bt-notice-undo { flex: none; font-size: 12px; }
 .bt-notice-error { background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent); color: var(--dsw-alias-state-error-primary); }
 .bt-notice-success { background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent); color: var(--dsw-alias-state-success-primary); }
 .bt-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 18px 22px; }
@@ -3006,6 +3181,12 @@ window.__ModuleLoader__.load({
 .bt-input:focus { outline: 2px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 38%, transparent); outline-offset: 1px; border-color: var(--dsw-alias-brand-primary); }
 .bt-suffix { flex: none; font-size: 12px; color: var(--dsw-alias-label-tertiary); }
 .bt-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bt-feed-fields { display: flex; flex-direction: column; gap: 12px; }
+.bt-quick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.bt-quick-label { font-size: 11px; color: var(--dsw-alias-label-tertiary); }
+.bt-quick-chip { min-width: 40px; height: 26px; padding: 0 9px; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 999px; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.bt-quick-chip:hover { border-color: var(--dsw-alias-brand-primary); color: var(--dsw-alias-label-primary); }
+.bt-quick-chip[data-active] { border-color: var(--dsw-alias-brand-primary); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent); color: var(--dsw-alias-brand-primary); font-weight: 600; }
 .bt-time-row { display: flex; gap: 6px; align-items: center; }
 .bt-chip { flex: none; height: 30px; padding: 0 10px; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 999px; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; cursor: pointer; }
 .bt-chip:hover { background: var(--dsw-alias-interactive-bg-hover); }
@@ -3029,6 +3210,9 @@ window.__ModuleLoader__.load({
 .bt-last-feed-amount { color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums; }
 .bt-last-feed-gap { display: inline-flex; align-items: baseline; gap: 4px; margin-left: auto; }
 .bt-last-feed-gap b { font-size: 14px; color: var(--dsw-alias-brand-primary); font-variant-numeric: tabular-nums; }
+.bt-repeat { flex: none; height: 28px; margin-left: 2px; padding: 0 10px; border: 0.5px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--dsw-alias-brand-primary) 9%, transparent); color: var(--dsw-alias-brand-primary); font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer; }
+.bt-repeat:hover:not(:disabled) { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent); }
+.bt-repeat:disabled { opacity: 0.45; cursor: default; }
 .bt-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 @media (max-width: 700px) { .bt-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .bt-cards { grid-template-columns: 1fr; } }
@@ -3037,6 +3221,10 @@ window.__ModuleLoader__.load({
 .bt-card-value { display: flex; align-items: baseline; gap: 4px; font-size: 22px; font-weight: 600; line-height: 30px; font-variant-numeric: tabular-nums; }
 .bt-card-unit { font-size: 12px; font-weight: 400; color: var(--dsw-alias-label-tertiary); }
 .bt-card-foot { font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bt-card-buttons { display: flex; gap: 4px; margin-top: 4px; }
+.bt-mini { flex: 1; height: 24px; padding: 0 6px; border: 0.5px solid var(--dsw-alias-border-l2); border-radius: 999px; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 11px; white-space: nowrap; cursor: pointer; }
+.bt-mini:hover:not(:disabled) { border-color: var(--dsw-alias-brand-primary); color: var(--dsw-alias-brand-primary); }
+.bt-mini:disabled { opacity: 0.5; cursor: default; }
 
 .bt-supp-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .bt-supp-chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; max-width: 100%; padding: 5px 10px; border: 0.5px solid var(--dsw-alias-border-l1); border-radius: 999px; font-size: 12px; color: var(--dsw-alias-label-secondary); }
@@ -3044,6 +3232,10 @@ window.__ModuleLoader__.load({
 .bt-supp-chip.is-done { border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 42%, transparent); background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 9%, transparent); color: var(--dsw-alias-state-success-primary); }
 .bt-supp-chip.is-partial { border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 45%, transparent); background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 9%, transparent); color: var(--dsw-alias-state-warn-primary); }
 .bt-supp-time { font-size: 11px; color: var(--dsw-alias-label-tertiary); }
+.bt-supp-action { appearance: none; -webkit-appearance: none; background: transparent; font-family: inherit; cursor: pointer; }
+.bt-supp-action:hover:not(:disabled) { border-color: var(--dsw-alias-brand-primary); color: var(--dsw-alias-label-primary); }
+.bt-supp-action:disabled { cursor: default; opacity: 1; }
+.bt-supp-hint { align-self: center; font-size: 11px; color: var(--dsw-alias-label-tertiary); }
 .bt-supp-chip.is-done .bt-supp-time { color: var(--dsw-alias-state-success-primary); opacity: 0.8; }
 
 .bt-section { margin-top: 18px; }
@@ -3102,6 +3294,7 @@ window.__ModuleLoader__.load({
 .bt-day-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 6px; border-bottom: 0.5px solid var(--dsw-alias-border-l1); }
 .bt-day-title { font-size: 13px; font-weight: 500; }
 .bt-day-meta { font-size: 11px; color: var(--dsw-alias-label-tertiary); }
+.bt-history-more { display: flex; justify-content: center; margin-top: 18px; }
 
 .bt-settings { display: flex; flex-direction: column; gap: 20px; max-width: 520px; }
 .bt-settings-group { display: flex; flex-direction: column; gap: 10px; }
@@ -3189,7 +3382,7 @@ window.__ModuleLoader__.load({
             noticeTimer = window.setTimeout(() => {
               noticeTimer = null
               store.set({ notice: null })
-            }, 5000)
+            }, notice.undoId ? 8000 : 5000)
           }
         }
 
@@ -3212,13 +3405,64 @@ window.__ModuleLoader__.load({
           edit(entry) { store.set({ editing: entry, tab: 'today' }) },
           cancelEdit() { store.set({ editing: null }) },
           async saveEntry(id, entry) {
+            const before = store.get().data
             store.set({ saving: true, notice: null })
             try {
               const data = await call('entry/save', { id: id || null, entry })
               store.set({ data, saving: false, editing: null, loadedAt: Date.now() })
-              return true
+              if (id) return id
+              const known = new Set((before && before.entries ? before.entries : []).map(item => item.id))
+              const created = data.entries.find(item => !known.has(item.id))
+              return created ? created.id : ''
             } catch (error) {
               store.set({ saving: false })
+              setNotice({ kind: 'error', text: messageOf(error, key => DICT.zh[key] || key) })
+              return false
+            }
+          },
+          /** 一键沿用上一次喂养的量与侧别，时间记为现在。 */
+          async repeatLastFeed(entry) {
+            if (!entry || store.get().saving) return false
+            const next = {
+              kind: 'feed',
+              at: new Date().toISOString(),
+              breastMl: entry.breastMl || 0,
+              formulaMl: entry.formulaMl || 0,
+              nurseMin: entry.nurseMin || 0,
+            }
+            if (next.nurseMin > 0 && entry.side) next.side = entry.side
+            const created = await actions.saveEntry(null, next)
+            if (created === false) return false
+            setNotice({ kind: 'success', text: t('repeatLastDone', { detail: feedAmountText(next, t) }), undoId: created })
+            return true
+          },
+          /** 今日卡片上的尿布快记：小便 / 大便各 +1。 */
+          async quickDiaper(pee, poop) {
+            if (store.get().saving) return false
+            const entry = { kind: 'diaper', at: new Date().toISOString(), pee, poop }
+            const created = await actions.saveEntry(null, entry)
+            if (created === false) return false
+            setNotice({ kind: 'success', text: t('diaperRecorded', { detail: describeEntry(entry, t).main }), undoId: created })
+            return true
+          },
+          /** 今日补剂一键打卡：维生素D3 / 益生菌，时间记为现在。 */
+          async quickSupplement(item) {
+            if (store.get().saving) return false
+            const entry = { kind: 'supplement', at: new Date().toISOString(), item }
+            const created = await actions.saveEntry(null, entry)
+            if (created === false) return false
+            setNotice({ kind: 'success', text: t('supplementRecorded', { item: t(item) }), undoId: created })
+            return true
+          },
+          /** 撤销刚刚新增的一条记录（提示条上的「撤销」）。 */
+          async undo(entryId) {
+            if (!entryId) return false
+            try {
+              const data = await call('entry/delete', { id: entryId })
+              store.set({ data, loadedAt: Date.now() })
+              setNotice({ kind: 'success', text: t('undone') })
+              return true
+            } catch (error) {
               setNotice({ kind: 'error', text: messageOf(error, key => DICT.zh[key] || key) })
               return false
             }

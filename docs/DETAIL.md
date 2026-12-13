@@ -1,1 +1,1 @@
-![The baby log panel: an entry form on the left and milk cards, by-time-of-day totals and a trend chart on the right](preview.svg)
+![The baby log panel: a quick-entry form on the left, today's cards with one-tap pee/poop and repeat-last-feed, and per-feed plus WHO growth charts on the right](preview.svg)
